@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>GEMPURGIZI</title>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;900&family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        :root{
+            --bg-cream:#EBE4D0;
+            --navy:#202B4D;
+            --mustard:#EBB448;
+            --retro-red:#92142B;
+            --pink:#EE7E9B;
+            --white:#FFFFFF;
+        }
+
+        *{
+            box-sizing:border-box;
+            font-family:'Inter',sans-serif;
+        }
+
+        body{
+            margin:0;
+            padding:0;
+            background:var(--bg-cream);
+            color:var(--navy);
+            overflow-x:hidden;
+        }
+
+        header{
+            background:var(--mustard);
+            border-bottom:5px solid var(--navy);
+            padding:30px 15px;
+            text-align:center;
+        }
+
+        h1{
+            font-family:'Rubik',sans-serif;
+            font-size:2.8rem;
+            text-transform:uppercase;
+            letter-spacing:-1px;
+            margin:0;
+
+            text-shadow:
+                3px 3px 0 var(--pink),
+                5px 5px 0 var(--retro-red);
+        }
+
+        .nav-container{
+            display:flex;
+            justify-content:center;
+            gap:15px;
+            flex-wrap:wrap;
+            margin-top:20px;
+        }
+
+        .btn-nav{
+            background:white;
+            border:3px solid var(--navy);
+            color:var(--navy);
+            padding:10px 18px;
+            font-family:'Space Grotesk';
+            font-weight:bold;
+            cursor:pointer;
+            box-shadow:4px 4px 0 var(--navy);
+            border-radius:5px;
+            transition:.15s;
+        }
+
+        .btn-nav:hover{
+            background:var(--retro-red);
+            color:white;
+        }
+
+        .page{
+            display:none;
+            max-width:1200px;
+            margin:auto;
+            padding:30px 20px;
+        }
+
+        .active-page{
+            display:block;
+        }
+
+        /* LOGIN */
+
+        .login-card{
+            max-width:450px;
+            margin:80px auto;
+            padding:35px;
+
+            background:white;
+            border:4px solid var(--navy);
+            border-radius:10px;
+
+            box-shadow:
+                8px 8px 0 var(--navy);
+
+            text-align:center;
+        }
+
+        .login-card h2{
+            font-family:'Rubik';
+            text-transform:uppercase;
+        }
+
+        .input-retro{
+            width:100%;
+            padding:14px;
+            border:3px solid var(--navy);
+            border-radius:5px;
+            margin:10px 0 20px;
+            background:var(--bg-cream);
+            font-size:1rem;
+        }
+
+        .btn-retro-red{
+            background:var(--retro-red);
+            color:white;
+            border:3px solid var(--navy);
+            padding:12px 24px;
+            font-family:'Space Grotesk';
+            font-weight:bold;
+            font-size:1rem;
+            cursor:pointer;
+
+            box-shadow:
+                4px 4px 0 var(--navy);
+
+            text-transform:uppercase;
+        }
+
+        .btn-retro-red:active{
+            transform:translate(3px,3px);
+            box-shadow:none;
+        }
+
+        /* HOME */
+
+        .gate-grid{
+            display:grid;
+            grid-template-columns:
+                repeat(auto-fit,minmax(300px,1fr));
+
+            gap:30px;
+            margin-top:40px;
+        }
+
+        .gate-card{
+            background:white;
+            border:4px solid var(--navy);
+            box-shadow:8px 8px 0 var(--navy);
+            border-radius:12px;
+            padding:30px;
+            text-align:center;
+            cursor:pointer;
+            transition:.15s;
+        }
+
+        .gate-card:hover{
+            transform:scale(1.03);
+            background:var(--pink);
+        }
+
+        .gate-card h2{
+            font-family:'Rubik';
+            text-transform:uppercase;
+            font-size:1.7rem;
+        }
+
+        /* BASIS DATA */
+
+        .basis-grid{
+            display:grid;
+            grid-template-columns:
+                repeat(auto-fill,minmax(230px,1fr));
+
+            gap:20px;
+            margin-top:25px;
+        }
+
+        .food-box-card{
+            background:var(--mustard);
+            border:3px solid var(--navy);
+            box-shadow:4px 4px 0 var(--navy);
+            border-radius:10px;
+            padding:20px;
+            min-height:160px;
+
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+        }
+
+        .food-box-card h3{
+            margin:0;
+            font-family:'Rubik';
+            font-size:1.4rem;
+            text-transform:uppercase;
+        }
+
+        .btn-link{
+            color:var(--retro-red);
+            font-weight:bold;
+            cursor:pointer;
+            text-decoration:underline;
+            margin-top:15px;
+        }
+
+        .detail-container{
+            background:white;
+            border:5px solid var(--navy);
+            border-radius:12px;
+            padding:30px;
+            box-shadow:8px 8px 0 var(--navy);
+        }
+
+        .table-gizi-aesthetic{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:20px;
+        }
+
+        .table-gizi-aesthetic th,
+        .table-gizi-aesthetic td{
+            border:3px solid var(--navy);
+            padding:12px;
+        }
+
+        .table-gizi-aesthetic th{
+            background:var(--pink);
+            font-family:'Space Grotesk';
+            text-transform:uppercase;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:768px){
+
+            h1{
+                font-size:2rem;
+            }
+
+            .gate-grid{
+                grid-template-columns:1fr;
+            }
+
+            .basis-grid{
+                grid-template-columns:1fr;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header id="main-header"
+        style="display:none;">
+
+    <h1>⚡ GEMPURGIZI 🎙️</h1>
+
+    <div class="nav-container">
+
+        <button class="btn-nav"
+                onclick="switchPage('home')">
+            Home
+        </button>
+
+        <button class="btn-nav"
+                onclick="switchPage('basis')">
+            Basis Data
+        </button>
+
+        <button class="btn-nav"
+                onclick="switchPage('peta')">
+            Peta UMKM
+        </button>
+
+        <button class="btn-nav"
+                onclick="switchPage('kalkulator')">
+            Kalkulator AI
+        </button>
+
+        <button class="btn-nav"
+                onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+</header>
+
+<!-- LOGIN -->
+
+<div id="page-login"
+     class="page active-page"
+     style="display:block;">
+
+    <div class="login-card">
+
+        <h2>🔐 MASUK GEMPURGIZI</h2>
+
+        <p>
+            Masukkan nama panggilanmu untuk
+            memulai petualangan kuliner sehat
+            di Malang Raya!
+        </p>
+
+        <input type="text"
+               id="login-username"
+               class="input-retro"
+               placeholder="Masukkan namamu...">
+
+        <button class="btn-retro-red"
+                onclick="handleLogin()">
+
+            GAS MASUK! 🚀
+
+        </button>
+
+    </div>
+
+</div>
+
+<!-- HOME -->
+
+<div id="page-home"
+     class="page">
+
+    <div style="text-align:center;">
+
+        <h2 style="
+            font-family:Rubik;
+            font-size:2.2rem;
+        ">
+            SELAMAT DATANG,
+            <span id="user-display-name">
+                USER
+            </span>
+            👋
+        </h2>
+
+        <p style="
+            font-size:1.1rem;
+            font-weight:600;
+        ">
+            Pilih gerbang utama petualangan gizimu!
+        </p>
+
+    </div>
+
+    <div class="gate-grid">
+
+        <div class="gate-card"
+             onclick="switchPage('kalkulator')">
+
+            <h2>📸 Kalkulator AI</h2>
+
+            <p>
+                Upload makananmu dan lihat
+                estimasi gizinya.
+            </p>
+
+        </div>
+
+        <div class="gate-card"
+             onclick="switchPage('peta')">
+
+            <h2>🗺️ Peta UMKM</h2>
+
+            <p>
+                Jelajahi kuliner sehat
+                di Malang Raya.
+            </p>
+
+        </div>
+
+        <div class="gate-card"
+             onclick="switchPage('basis')">
+
+            <h2>📊 Basis Data</h2>
+
+            <p>
+                Lihat kandungan nutrisi
+                kuliner khas Malang.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- BASIS DATA -->
+
+<div id="page-basis"
+     class="page">
+
+    <h2 style="
+        font-family:Rubik;
+        text-transform:uppercase;
+    ">
+        📊 TABEL GOYANG GIZI
+    </h2>
+
+    <p>
+        Cari makanan favoritmu di bawah ini.
+    </p>
+
+    <input type="text"
+           id="food-search"
+           class="input-retro"
+           placeholder="Cari makanan..."
+           onkeyup="searchFood()">
+
+    <div class="basis-grid"
+         id="basis-food-grid">
+
+    </div>
+
+</div>
+
+<!-- DETAIL MAKANAN -->
+
+<div id="page-detail-makanan"
+     class="page">
+
+    <button class="btn-nav"
+            onclick="switchPage('basis')">
+
+        ⬅ Kembali
+
+    </button>
+
+    <div class="detail-container"
+         id="detail-makanan-content">
+
+    </div>
+
+</div>
+<!-- ================= PETA UMKM ================= -->
+
+<div id="page-peta" class="page">
+
+    <h2 style="font-family:Rubik;">
+        🗺️ RADAR MAP KULINER UMKM MALANG
+    </h2>
+
+    <p>
+        Klik penanda merah pada peta untuk melihat informasi UMKM.
+    </p>
+
+    <div class="map-section-wrapper">
+
+        <div class="map-side-panel"
+             id="map-info-panel">
+
+            <h3 style="
+                font-family:Rubik;
+                margin-top:0;
+            ">
+                Info Warung 🏪
+            </h3>
+
+            <p style="
+                color:#666;
+                font-style:italic;
+            ">
+                Klik salah satu titik pada peta.
+            </p>
+
+        </div>
+
+        <div id="map-element"></div>
+
+    </div>
+
+    <button class="btn-float-plus"
+            onclick="openHiddenGemModal()">
+        +
+    </button>
+
+</div>
+
+<!-- ================= KALKULATOR ================= -->
+
+<div id="page-kalkulator"
+     class="page">
+
+    <div class="calc-wrapper">
+
+        <h2 style="
+            font-family:Rubik;
+            margin-top:0;
+        ">
+            📸 SCANNER NUTRITION SYSTEM AI
+        </h2>
+
+        <div style="
+            background:var(--pink);
+            padding:12px;
+            border:3px solid var(--navy);
+            border-radius:8px;
+            font-weight:bold;
+            margin-bottom:20px;
+        ">
+            🤖 Prototype AI Simulation Mode
+        </div>
+
+        <p>
+            Upload foto makananmu dan sistem
+            akan memberikan estimasi nutrisi.
+        </p>
+
+        <input
+            type="file"
+            id="calc-upload"
+            accept="image/*"
+            style="display:none;"
+            onchange="executeAiScan(event)">
+
+        <button class="btn-retro-red"
+                onclick="
+                document
+                .getElementById('calc-upload')
+                .click()">
+
+            UPLOAD FOTO 📷
+
+        </button>
+
+        <br><br>
+
+        <img id="preview-calc-img"
+             src="#"
+             alt="Preview"
+             style="
+             display:none;
+             max-width:300px;
+             border:3px solid var(--navy);
+             border-radius:8px;
+             ">
+
+        <div id="calc-ai-result"
+             style="
+             display:none;
+             margin-top:30px;
+             ">
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= MODAL 1 ================= -->
+
+<div class="modal-overlay"
+     id="gem-modal-1">
+
+    <div class="modal-box">
+
+        <h3>
+            Punya hidden gem?
+        </h3>
+
+        <p>
+            Tambahkan warung favoritmu
+            ke peta GEMPURGIZI.
+        </p>
+
+        <button class="btn-retro-red"
+                onclick="showActualForm()">
+
+            YA!
+
+        </button>
+
+        <button class="btn-nav"
+                onclick="closeHiddenGemModal()">
+
+            NANTI
+
+        </button>
+
+    </div>
+
+</div>
+
+<!-- ================= MODAL 2 ================= -->
+
+<div class="modal-overlay"
+     id="gem-modal-2">
+
+    <div class="modal-box"
+         style="
+         text-align:left;
+         max-width:550px;
+         max-height:90vh;
+         overflow-y:auto;
+         ">
+
+        <h3 style="
+            text-align:center;
+            font-family:Rubik;
+        ">
+            📝 TAMBAH UMKM BARU
+        </h3>
+
+        <label><b>Nama UMKM</b></label>
+        <input type="text"
+               id="f-nama"
+               class="input-retro">
+
+        <label><b>Alamat</b></label>
+        <input type="text"
+               id="f-alamat"
+               class="input-retro">
+
+        <label><b>Latitude</b></label>
+        <input type="text"
+               id="f-lat"
+               class="input-retro">
+
+        <label><b>Longitude</b></label>
+        <input type="text"
+               id="f-lng"
+               class="input-retro">
+
+        <label><b>Menu Andalan</b></label>
+        <input type="text"
+               id="f-menu"
+               class="input-retro">
+
+        <label><b>Deskripsi</b></label>
+
+        <textarea
+            id="f-desc"
+            class="input-retro"
+            style="height:100px;">
+        </textarea>
+
+        <div style="text-align:center;">
+
+            <button class="btn-retro-red"
+                    onclick="saveNewUmkm()">
+
+                SIMPAN 📌
+
+            </button>
+
+            <button class="btn-nav"
+                    onclick="closeHiddenGemModal()">
+
+                BATAL
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+<script>
+
+/* ==========================
+   DATA MAKANAN
+========================== */
+
+const dataBasisMakanan = [
+    {
+        id:1,
+        nama:"Bakso",
+        kalori:350,
+        protein:18,
+        karbo:25,
+        lemak:19,
+        sumber:"TKPI 2019",
+        desc:"Comfort food nomor satu khas Malang."
+    },
+    {
+        id:2,
+        nama:"Pecel Kawi",
+        kalori:410,
+        protein:12,
+        karbo:58,
+        lemak:15,
+        sumber:"TKPI 2019",
+        desc:"Sarapan legendaris khas Malang."
+    },
+    {
+        id:3,
+        nama:"Puthu Lanang",
+        kalori:180,
+        protein:3,
+        karbo:32,
+        lemak:5,
+        sumber:"TKPI 2019",
+        desc:"Jajanan tradisional sejak tahun 1935."
+    },
+    {
+        id:4,
+        nama:"Rawon",
+        kalori:420,
+        protein:24,
+        karbo:18,
+        lemak:28,
+        sumber:"TKPI 2019",
+        desc:"Sup hitam khas Jawa Timur."
+    },
+    {
+        id:5,
+        nama:"Cwie Mie",
+        kalori:460,
+        protein:16,
+        karbo:65,
+        lemak:14,
+        sumber:"TKPI 2019",
+        desc:"Mi khas Malang yang gurih."
+    }
+];
+
+/* ==========================
+   DATA UMKM
+========================== */
+
+let databaseUMKM =
+JSON.parse(
+    localStorage.getItem("umkmData")
+) || [
+
+    {
+        nama:"Bakso Kidul Pasar",
+        jenis:"Bakso",
+        alamat:"Klojen",
+        lat:-7.989,
+        lng:112.628,
+        menu:"Bakso Campur",
+        desc:"Bakso legendaris Malang."
+    },
+
+    {
+        nama:"Pecel Kawi",
+        jenis:"Pecel",
+        alamat:"Jl Kawi",
+        lat:-7.977,
+        lng:112.623,
+        menu:"Pecel Komplit",
+        desc:"Kuliner pagi favorit."
+    }
+
+];
+
+/* ==========================
+   LOGIN
+========================== */
+
+function handleLogin(){
+
+    const user =
+    document
+    .getElementById("login-username")
+    .value.trim();
+
+    if(!user){
+
+        alert(
+            "Masukkan namamu dulu ya!"
+        );
+
+        return;
+    }
+
+    localStorage.setItem(
+        "gempurgizi_user",
+        user
+    );
+
+    document
+    .getElementById(
+        "user-display-name"
+    )
+    .innerText =
+    user.toUpperCase();
+
+    document
+    .getElementById(
+        "page-login"
+    )
+    .style.display = "none";
+
+    document
+    .getElementById(
+        "main-header"
+    )
+    .style.display = "block";
+
+    switchPage("home");
+}
+
+function logout(){
+
+    localStorage.removeItem(
+        "gempurgizi_user"
+    );
+
+    location.reload();
+}
+
+/* ==========================
+   AUTO LOGIN
+========================== */
+
+window.onload = function(){
+
+    const user =
+    localStorage.getItem(
+        "gempurgizi_user"
+    );
+
+    if(user){
+
+        document
+        .getElementById(
+            "page-login"
+        )
+        .style.display = "none";
+
+        document
+        .getElementById(
+            "main-header"
+        )
+        .style.display = "block";
+
+        document
+        .getElementById(
+            "user-display-name"
+        )
+        .innerText =
+        user.toUpperCase();
+
+        switchPage("home");
+    }
+
+    buildBasisGrid();
+}
+
+/* ==========================
+   NAVIGASI
+========================== */
+
+function switchPage(pageId){
+
+    document
+    .querySelectorAll(".page")
+    .forEach(p=>{
+
+        p.style.display =
+        "none";
+
+    });
+
+    document
+    .getElementById(
+        "page-"+pageId
+    )
+    .style.display =
+    "block";
+
+    const plus =
+    document.querySelector(
+        ".btn-float-plus"
+    );
+
+    if(plus){
+
+        plus.style.display =
+        pageId==="peta"
+        ? "flex"
+        : "none";
+    }
+
+    if(pageId==="peta"){
+
+        setTimeout(
+            initLeafletMap,
+            200
+        );
+    }
+}
+
+/* ==========================
+   BASIS DATA
+========================== */
+
+function buildBasisGrid(){
+
+    const container =
+    document.getElementById(
+        "basis-food-grid"
+    );
+
+    container.innerHTML = "";
+
+    dataBasisMakanan
+    .forEach(item=>{
+
+        container.innerHTML += `
+            <div class="food-box-card">
+                <h3>${item.nama}</h3>
+
+                <span
+                class="btn-link"
+                onclick="openFoodDetail(${item.id})">
+
+                Penasaran? ➡
+
+                </span>
+
+            </div>
+        `;
+    });
+}
+
+function searchFood(){
+
+    const key =
+    document
+    .getElementById(
+        "food-search"
+    )
+    .value
+    .toLowerCase();
+
+    const hasil =
+    dataBasisMakanan.filter(
+        x =>
+        x.nama
+        .toLowerCase()
+        .includes(key)
+    );
+
+    const container =
+    document.getElementById(
+        "basis-food-grid"
+    );
+
+    container.innerHTML="";
+
+    hasil.forEach(item=>{
+
+        container.innerHTML += `
+            <div class="food-box-card">
+
+                <h3>${item.nama}</h3>
+
+                <span
+                class="btn-link"
+                onclick="openFoodDetail(${item.id})">
+
+                Penasaran? ➡
+
+                </span>
+
+            </div>
+        `;
+    });
+}
+
+function openFoodDetail(id){
+
+    const item =
+    dataBasisMakanan.find(
+        x => x.id===id
+    );
+
+    document
+    .getElementById(
+        "detail-makanan-content"
+    )
+    .innerHTML = `
+
+        <h1>
+        ${item.nama}
+        </h1>
+
+        <p>
+        ${item.desc}
+        </p>
+
+        <table class="table-gizi-aesthetic">
+
+            <tr>
+                <th>Nutrisi</th>
+                <th>Jumlah</th>
+            </tr>
+
+            <tr>
+                <td>Kalori</td>
+                <td>${item.kalori} kkal</td>
+            </tr>
+
+            <tr>
+                <td>Protein</td>
+                <td>${item.protein} g</td>
+            </tr>
+
+            <tr>
+                <td>Karbohidrat</td>
+                <td>${item.karbo} g</td>
+            </tr>
+
+            <tr>
+                <td>Lemak</td>
+                <td>${item.lemak} g</td>
+            </tr>
+
+        </table>
+
+        <p>
+        Sumber data:
+        ${item.sumber}
+        </p>
+
+    `;
+
+    switchPage(
+        "detail-makanan"
+    );
+}
+
+/* ==========================
+   PETA
+========================== */
+
+let leafletMap = null;
+
+function initLeafletMap(){
+
+    if(leafletMap){
+
+        leafletMap.invalidateSize();
+
+        return;
+    }
+
+    leafletMap =
+    L.map("map-element")
+    .setView(
+        [-7.975,112.63],
+        13
+    );
+
+    L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution:
+        "OpenStreetMap"
+    }
+    ).addTo(leafletMap);
+
+    databaseUMKM.forEach(
+        umkm => {
+
+            let marker =
+            L.marker(
+                [
+                    umkm.lat,
+                    umkm.lng
+                ]
+            ).addTo(
+                leafletMap
+            );
+
+            marker.on(
+                "click",
+                function(){
+
+                    document
+                    .getElementById(
+                        "map-info-panel"
+                    )
+                    .innerHTML = `
+                        <h2>
+                        ${umkm.nama}
+                        </h2>
+
+                        <p>
+                        📍 ${umkm.alamat}
+                        </p>
+
+                        <p>
+                        🍜 ${umkm.menu}
+                        </p>
+
+                        <p>
+                        ${umkm.desc}
+                        </p>
+                    `;
+                }
+            );
+        }
+    );
+}
+
+/* ==========================
+   MODAL
+========================== */
+
+function openHiddenGemModal(){
+
+    document
+    .getElementById(
+        "gem-modal-1"
+    )
+    .style.display =
+    "flex";
+}
+
+function closeHiddenGemModal(){
+
+    document
+    .getElementById(
+        "gem-modal-1"
+    )
+    .style.display =
+    "none";
+
+    document
+    .getElementById(
+        "gem-modal-2"
+    )
+    .style.display =
+    "none";
+}
+
+function showActualForm(){
+
+    document
+    .getElementById(
+        "gem-modal-1"
+    )
+    .style.display =
+    "none";
+
+    document
+    .getElementById(
+        "gem-modal-2"
+    )
+    .style.display =
+    "flex";
+}
+
+/* ==========================
+   SIMPAN UMKM
+========================== */
+
+function saveNewUmkm(){
+
+    const nama =
+    document
+    .getElementById(
+        "f-nama"
+    )
+    .value.trim();
+
+    const alamat =
+    document
+    .getElementById(
+        "f-alamat"
+    )
+    .value.trim();
+
+    const lat =
+    parseFloat(
+        document
+        .getElementById(
+            "f-lat"
+        ).value
+    );
+
+    const lng =
+    parseFloat(
+        document
+        .getElementById(
+            "f-lng"
+        ).value
+    );
+
+    const menu =
+    document
+    .getElementById(
+        "f-menu"
+    )
+    .value.trim();
+
+    const desc =
+    document
+    .getElementById(
+        "f-desc"
+    )
+    .value.trim();
+
+    if(
+        !nama ||
+        !alamat ||
+        !menu ||
+        !desc ||
+        isNaN(lat) ||
+        isNaN(lng)
+    ){
+
+        alert(
+        "Lengkapi seluruh data ya!"
+        );
+
+        return;
+    }
+
+    if(
+        lat < -90 ||
+        lat > 90
+    ){
+
+        alert(
+        "Latitude tidak valid."
+        );
+
+        return;
+    }
+
+    if(
+        lng < -180 ||
+        lng > 180
+    ){
+
+        alert(
+        "Longitude tidak valid."
+        );
+
+        return;
+    }
+
+    databaseUMKM.push({
+
+        nama,
+        jenis:"Kontribusi User",
+        alamat,
+        lat,
+        lng,
+        menu,
+        desc
+
+    });
+
+    localStorage.setItem(
+        "umkmData",
+        JSON.stringify(
+            databaseUMKM
+        )
+    );
+
+    alert(
+        "UMKM berhasil ditambahkan!"
+    );
+
+    closeHiddenGemModal();
+
+    location.reload();
+}
+
+/* ==========================
+   AI SIMULATION
+========================== */
+
+function executeAiScan(event){
+
+    const file =
+    event.target.files[0];
+
+    if(!file) return;
+
+    const reader =
+    new FileReader();
+
+    reader.onload =
+    function(e){
+
+        const img =
+        document
+        .getElementById(
+            "preview-calc-img"
+        );
+
+        img.src =
+        e.target.result;
+
+        img.style.display =
+        "block";
+
+        const result =
+        document
+        .getElementById(
+            "calc-ai-result"
+        );
+
+        result.style.display =
+        "block";
+
+        result.innerHTML = `
+            <h3>
+            🤖 Menganalisis...
+            </h3>
+        `;
+
+        setTimeout(()=>{
+
+            const item =
+            dataBasisMakanan[
+                Math.floor(
+                    Math.random()
+                    *
+                    dataBasisMakanan.length
+                )
+            ];
+
+            result.innerHTML = `
+                <div style="
+                background:var(--mustard);
+                padding:20px;
+                border:3px solid var(--navy);
+                border-radius:10px;
+                ">
+
+                    <h3>
+                    ${item.nama}
+                    </h3>
+
+                    <p>
+                    🔥 ${item.kalori} kkal
+                    </p>
+
+                    <p>
+                    🥩 ${item.protein} g protein
+                    </p>
+
+                    <p>
+                    🍞 ${item.karbo} g karbohidrat
+                    </p>
+
+                    <p>
+                    🧈 ${item.lemak} g lemak
+                    </p>
+
+                </div>
+            `;
+
+        },2000);
+    }
+
+    reader.readAsDataURL(file);
+}
+
+</script>
+
+</body>
+</html>
